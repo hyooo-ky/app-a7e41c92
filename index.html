@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f6"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./bounce-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-title" content="Bounce">
+<meta name="application-name" content="Bounce">
+<link rel="apple-touch-icon" sizes="180x180" href="./bounce-mark-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Bounce</title>
+<style>
+:root{color-scheme:light;--bg:#f2f4f6;--button:#065295;--text:#fff;--accent:#78dff8}
+*{box-sizing:border-box}html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+main{--step-width:48px;--count-width:60px;position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
+.frame{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#brandLogo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(142px,48vw,200px);height:auto;pointer-events:none}
+#zoomReadout{display:inline-block;padding:4px 10px;color:#fff;background:#082a53ee;border:1px solid #ffffff35;border-radius:999px;line-height:1.25}
+.controls,.zoomHeader{position:absolute;z-index:1;left:50%;transform:translateX(-50%);width:min(calc(100% - 2 * max(8px,env(safe-area-inset-left),env(safe-area-inset-right))),680px);pointer-events:none}
+.controls{bottom:max(8px,env(safe-area-inset-bottom))}
+.zoomHeader{top:calc(24px + env(safe-area-inset-top))}
+.toolbar,.zoomHeader{display:grid;grid-template-columns:minmax(0,1fr) calc(2 * var(--step-width) + var(--count-width)) minmax(0,1fr);gap:6px;align-items:center}
+.zoomHeader[hidden]{display:none}
+.zoomSlot,#upload,#hide{width:min(calc(100% - 4px),94px);min-width:44px;justify-self:center}
+main:not(.has-image) :is(.stepper,#hide){visibility:hidden}
+.toolbar button{font:inherit;color:#fff;border:0;background:var(--button);border-radius:999px;min-height:44px;min-width:44px;cursor:pointer;white-space:nowrap;pointer-events:auto}
+.toolbar button:disabled{background:#14426d;cursor:default}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+#upload,#hide{padding:4px;font-size:.875rem;font-weight:600}
+#hide{touch-action:none}
+#hide[data-held]{background:#1768ab}
+.stepper{display:grid;grid-template-columns:var(--step-width) var(--count-width) var(--step-width);align-items:stretch;min-height:44px;border-radius:999px;overflow:hidden;background:var(--button);pointer-events:auto}
+.stepper button{display:grid;place-items:center;border-radius:0;font-size:1.375rem;line-height:1;padding:0}
+.stepper button:active:not(:disabled){background:#1768ab}
+#count{display:grid;place-items:center;border-inline:1px solid #082a53;font-size:1.25rem}
+output{font-size:.9rem;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+#fileError{margin:0 0 4px;padding:.45rem 1rem;border-radius:9px;background:#082a53ee;color:#fff;font-size:.875rem}
+@media(max-width:340px){main{--step-width:44px;--count-width:50px}#upload,#hide{font-size:.8125rem}}
+</style></head>
+<body><main aria-label="Bounce">
+<div class="frame" hidden><canvas id="board" aria-label="固定の反射盤面"></canvas></div>
+<img id="brandLogo" src="./bounce-logo.svg" alt="Bounce" draggable="false">
+<div class="zoomHeader" hidden><div class="zoomSlot"><output id="zoomReadout" aria-label="拡大率" aria-live="off">100%</output></div></div>
+<div class="controls"><p id="fileError" role="status" hidden></p>
+<div class="toolbar" aria-label="盤面の操作">
+<button id="upload" type="button">画像選択</button><input id="file" hidden type="file" accept="image/*">
+<div class="stepper" role="group" aria-label="反射回数">
+<button id="minus" type="button" disabled aria-label="反射回数を減らす">−</button><output id="count" aria-live="polite">5</output><button id="plus" type="button" disabled aria-label="反射回数を増やす">+</button>
+</div>
+<button id="hide" type="button" aria-label="押している間だけ軌道を隠す" disabled>非表示</button>
+</div>
+</div></main><script type="module" src="./app.js"></script></body></html>

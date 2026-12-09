@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Bounce app icon</title>
+  <rect width="1024" height="1024" rx="170" fill="#fff"/>
+  <g transform="translate(512 512) scale(.56) translate(-653 -837)">
+    <path fill="#063D7D" d="M605 170Q646 134 687 170L1030 513Q1064 553 1030 592L632 991Q592 1028 551 992L510 950Q475 912 510 874L828 555L646 372L219 798L775 1354L650 1472L17 839Q-16 800 17 760Z"/>
+    <path fill="#00B0D5" d="M1057 966H978Q954 966 942 945L912 893C898 869 916 838 944 838H1267C1288 838 1305 855 1305 876V1203C1305 1232 1276 1249 1251 1235L1196 1203Q1175 1191 1175 1167V1088L756 1507Q720 1537 685 1506L637 1458Q606 1423 636 1387Z"/>
+  </g>
+</svg>

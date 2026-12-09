@@ -37,6 +37,11 @@ main:not(.has-image) :is(.stepper,#hide){visibility:hidden}
 output{font-size:.9rem;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
 #fileError{margin:0 0 4px;padding:.45rem 1rem;border-radius:9px;background:#082a53ee;color:#fff;font-size:.875rem}
 @media(max-width:340px){main{--step-width:44px;--count-width:50px}#upload,#hide{font-size:.8125rem}}
+#portraitNotice{display:none}
+@media screen and (orientation:landscape) and (any-pointer:coarse){
+  main{display:none}
+  #portraitNotice{display:grid;place-items:center;min-height:100vh;min-height:100dvh;margin:0;padding:24px;color:#082a53;text-align:center;font-weight:600}
+}
 </style></head>
 <body><main aria-label="Bounce">
 <div class="frame" hidden><canvas id="board" aria-label="固定の反射盤面"></canvas></div>
@@ -50,4 +55,4 @@ output{font-size:.9rem;min-width:50px;text-align:center;font-variant-numeric:tab
 </div>
 <button id="hide" type="button" aria-label="押している間だけ軌道を隠す" disabled>非表示</button>
 </div>
-</div></main><script type="module" src="./app.js"></script></body></html>
+</div></main><p id="portraitNotice" role="status">端末を縦向きに戻してください</p><script type="module" src="./app.js"></script></body></html>

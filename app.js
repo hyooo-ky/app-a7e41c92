@@ -8,7 +8,7 @@ const trajectoryOpacity=.7;
 const firstReflectionRadius=36, reflectionRadius=12;
 let height=REFERENCE.height, arena=geometry(width,height), image=null, ball=null, heading=null, drag=null, count=5, request=0;
 let view={x:0,y:0,scale:1}, baseView=view, zoom=1, pinch=null, suppressTouchDrag=false;
-let viewportWidth=0,viewportHeight=0;
+let viewportWidth=0,viewportHeight=0,zoomAnchor=null;
 const touches=new Map();
 const maxCount=12;
 const appShell=$('main');
@@ -25,10 +25,11 @@ appShell.addEventListener('contextmenu',event=>{
 function size(){
   const w=frame.clientWidth,h=frame.clientHeight,d=Math.min(devicePixelRatio||1,3);
   if(!w||!h)return;
-  const anchor=toImage({x:viewportWidth/2,y:viewportHeight/2});
   viewportWidth=w;viewportHeight=h;
   baseView=imageView(width,height,w,h,arena,{alignBottom:!!image});
-  view=zoomView(baseView,zoom,{x:w/2,y:h/2},anchor,width,height,w,h);
+  // Intermediate resize frames can clamp the pan position. Only a user pinch,
+  // not a viewport resize, changes which image point we want at the center.
+  view=zoomAnchor?zoomView(baseView,zoom,{x:w/2,y:h/2},zoomAnchor,width,height,w,h):baseView;
   if(pinch)beginPinch();
   cv.width=Math.max(1,Math.round(w*d));cv.height=Math.max(1,Math.round(h*d));
   pathLayer.width=cv.width;pathLayer.height=cv.height;
@@ -131,6 +132,7 @@ function updatePinch(){
   if(zoom<1.005)zoom=1;
   cv.style.cursor=zoom>1?'default':'crosshair';
   view=zoomView(baseView,zoom,center,pinch.anchor,width,height,viewportWidth,viewportHeight);
+  zoomAnchor=zoom>1?toImage({x:viewportWidth/2,y:viewportHeight/2}):null;
   paint();
 }
 function cancelDrag(){
@@ -268,7 +270,7 @@ $('#file').onchange=()=>{
     image=photo;height=width*photo.naturalHeight/photo.naturalWidth;
     brandLogo.hidden=true;frame.hidden=false;zoomHeader.hidden=false;appShell.classList.add('has-image');
     $('#minus').disabled=count===0;$('#plus').disabled=count===maxCount;
-    arena=geometry(width,height);ball=null;heading=null;drag=null;heldPointer=null;heldKey=null;touches.clear();pinch=null;suppressTouchDrag=false;zoom=1;cv.style.cursor='crosshair';size();
+    arena=geometry(width,height);ball=null;heading=null;drag=null;heldPointer=null;heldKey=null;touches.clear();pinch=null;suppressTouchDrag=false;zoom=1;zoomAnchor=null;cv.style.cursor='crosshair';size();
   };
   photo.onerror=()=>{
     URL.revokeObjectURL(url);if(id!==request)return;
@@ -276,5 +278,23 @@ $('#file').onchange=()=>{
   };
   photo.src=url;
 };
+// Safari can expose intermediate viewport sizes during rotation. Re-read the
+// live layout on the next frame as well as whenever the canvas frame resizes.
+let pendingSize=0;
+function scheduleSize(){
+  if(pendingSize)return;
+  pendingSize=requestAnimationFrame(()=>{
+    pendingSize=0;
+    size();
+  });
+}
+const landscapeNotice=window.matchMedia('(orientation: landscape) and (any-pointer: coarse)');
+landscapeNotice.addEventListener('change',()=>{
+  if(landscapeNotice.matches)releaseInput();
+  scheduleSize();
+});
+window.addEventListener('resize',scheduleSize);
+window.addEventListener('pageshow',scheduleSize);
+window.visualViewport?.addEventListener('resize',scheduleSize);
 new ResizeObserver(size).observe(frame);
 size();

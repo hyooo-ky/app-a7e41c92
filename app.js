@@ -10,7 +10,7 @@ let height=REFERENCE.height, arena=geometry(width,height), image=null, ball=null
 let view={x:0,y:0,scale:1}, baseView=view, zoom=1, pinch=null, suppressTouchDrag=false;
 let viewportWidth=0,viewportHeight=0,zoomAnchor=null;
 const touches=new Map();
-const maxCount=12;
+const maxCount=20;
 const appShell=$('main');
 // The canvas uses Pointer Events for taps and pinch zoom. Suppress native tap
 // handling on the display surface, including beneath the logo and zoom badge.

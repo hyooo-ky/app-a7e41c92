@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1950" height="434" viewBox="7.5 4.4 625.5 139.214" role="img" aria-labelledby="title">
   <title id="title">Bounce</title>
   <style>
-    @media (prefers-reduced-motion: no-preference) {
       #bounc > path {
         animation: bounce-letter-in 360ms cubic-bezier(.2,.65,.25,1) both;
       }
@@ -14,7 +13,6 @@
         transform-origin: 50% 70%;
         animation: bounce-endmark-in 620ms cubic-bezier(.32,.72,.3,1) 156ms both;
       }
-    }
     @keyframes bounce-letter-in {
       from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }

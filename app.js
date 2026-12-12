@@ -73,15 +73,10 @@ function paint(){
   const {x,y,w,h,radius}=arena;
   ctx.strokeStyle='#b684ffda';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
   const isHeld=heldPointer!==null||heldKey!==null;
-  if(ball){
+  if(ball&&!isHeld){
     const pts=heading ? trace(ball,{x:ball.x+heading.x,y:ball.y+heading.y},arena,count) : [];
     const reflections=pts.slice(1,-1);
-    if(isHeld){
-      const first=reflections[0];
-      if(first){
-        ring(first,firstReflectionRadius,'#57ecea',null);
-      }
-    }else if(pts.length>1){
+    if(pts.length>1){
       paths.setTransform(1,0,0,1,0,0);
       paths.clearRect(0,0,pathLayer.width,pathLayer.height);
       paths.setTransform(sx*view.scale,0,0,sy*view.scale,sx*view.x,sy*view.y);
@@ -104,7 +99,7 @@ function paint(){
       ctx.globalAlpha=trajectoryOpacity;ctx.drawImage(pathLayer,0,0);ctx.restore();
       reflections.forEach((p,i)=>ring(p,i===0?firstReflectionRadius:reflectionRadius,'#57ecea',null));
     }
-    if(!isHeld)drawBall(ball,radius);
+    drawBall(ball,radius);
   }
   hide.disabled=!heading;
   hide.toggleAttribute('data-held',isHeld);

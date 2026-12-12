@@ -60,22 +60,22 @@ output{font-size:.9rem;min-width:50px;text-align:center;font-variant-numeric:tab
     #brandLogo.logo-playing #bounc > #u {animation-delay: 184ms}
     #brandLogo.logo-playing #bounc > #n {animation-delay: 276ms}
     #brandLogo.logo-playing #bounc > #c {animation-delay: 368ms}
-    #brandLogo.logo-playing .bounce-endmark-drop {animation-delay: 460ms}
+    #brandLogo.logo-playing .bounce-endmark-drop {animation-delay: 460ms;--launch-start-y:-160px}
     #brandLogo.logo-playing .bounce-endmark {
       transform-box: fill-box;
       transform-origin: 50% 50%;
       animation: launch-endmark-turn 300ms cubic-bezier(.24,.66,.34,1) 810ms both;
     }
     @keyframes launch-letter-drop {
-      0% {transform: translateY(-142px)}
+      0% {transform: translateY(var(--launch-start-y,-142px))}
       69% {transform: translateY(1px)}
       87% {transform: translateY(-1.4px)}
       100% {transform: translateY(0)}
     }
     @keyframes launch-endmark-turn {
-      0% {transform:translateY(13.16px) rotate(45deg)}
-      78% {transform:rotate(-2deg)}
-      100% {transform:rotate(0deg)}
+      0% {transform:translate(2.695px,9.904px) rotate(45deg) scale(1.06161)}
+      78% {transform:translate(0px,0px) rotate(-2deg) scale(1)}
+      100% {transform:translate(0px,0px) rotate(0deg) scale(1)}
     }
   </style>
   <g id="bounc" fill="#154687" fill-rule="evenodd">

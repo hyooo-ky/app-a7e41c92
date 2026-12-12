@@ -255,23 +255,28 @@ function releaseInput(){
 }
 window.addEventListener('blur',releaseInput);
 const fileInput = $('#file');
-let backgrounded=false, pickingImage=false, logoQueued=false;
+let backgrounded=false, pickingImage=false, logoQueued=false, logoTimer=0;
+brandLogo.pauseAnimations?.();
 function stopLogoAnimation(){
+  clearTimeout(logoTimer);
+  brandLogo.pauseAnimations?.();
   brandLogo.classList.remove('logo-playing');
 }
 function showQueuedLogo(){
   if(!logoQueued||document.hidden||landscapeNotice.matches||image)return;
   logoQueued=false;
+  if(!brandLogo.setCurrentTime || !brandLogo.unpauseAnimations)return;
+  stopLogoAnimation();
+  brandLogo.setCurrentTime(0);
   brandLogo.classList.add('logo-playing');
+  brandLogo.unpauseAnimations();
+  logoTimer=setTimeout(stopLogoAnimation,1470);
 }
 function playLogo(){
   if(image)return;
   logoQueued=true;
   showQueuedLogo();
 }
-brandLogo.addEventListener('animationend',event=>{
-  if(event.animationName==='launch-endmark-turn')stopLogoAnimation();
-});
 function leavePage(){
   if(standalone&&!pickingImage)backgrounded=true;
   releaseInput();

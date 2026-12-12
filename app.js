@@ -258,62 +258,21 @@ function releaseInput(){
   paint();
 }
 window.addEventListener('blur',releaseInput);
-let launchPending = document.hidden;
-let launchTimer = 0;
-let lastLaunch = -Infinity;
-let pickingImage = false;
-let pickerFinishedAt = -Infinity;
 const fileInput = $('#file');
-function endLaunchOverlay(){
-  clearTimeout(launchTimer);
-  launchTimer = 0;
-  if(appShell.classList.contains('logo-returning')){
-    appShell.classList.remove('logo-returning');
-    if(image) brandLogo.setAttribute('hidden','');
-  }
-}
-function replayLaunch(){
-  if(!launchPending || document.hidden || landscapeNotice.matches)return;
-  launchPending=false;
-  const now=performance.now();
-  if(pickingImage || now-pickerFinishedAt<300 || now-lastLaunch<100)return;
-  lastLaunch=now;
-  endLaunchOverlay();
-  brandLogo.removeAttribute('hidden');
-  if(image)appShell.classList.add('logo-returning');
+function stopLogoAnimation(){
   brandLogo.classList.remove('logo-playing');
-  brandLogo.getBoundingClientRect();
-  brandLogo.classList.add('logo-playing');
-  if(image)launchTimer=setTimeout(endLaunchOverlay,1500);
 }
 brandLogo.addEventListener('animationend',event=>{
-  if(event.animationName==='launch-endmark-turn')endLaunchOverlay();
+  if(event.animationName==='launch-endmark-turn')stopLogoAnimation();
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
-    launchPending=!pickingImage;
     releaseInput();
-    endLaunchOverlay();
-  }else replayLaunch();
+    stopLogoAnimation();
+  }
 });
-window.addEventListener('pagehide',()=>{
-  launchPending=!pickingImage;
-  endLaunchOverlay();
-});
-function finishPickingImage(){
-  pickingImage=false;
-  pickerFinishedAt=performance.now();
-}
-$('#upload').onclick=()=>{
-  pickingImage=true;
-  fileInput.click();
-};
-fileInput.addEventListener('cancel',finishPickingImage);
-window.addEventListener('focus',()=>{
-  if(pickingImage)setTimeout(()=>{if(pickingImage&&!document.hidden)finishPickingImage();},150);
-});
+$('#upload').onclick=()=>fileInput.click();
 fileInput.onchange=()=>{
-  finishPickingImage();
   const input=$('#file'), file=input.files[0];input.value='';if(!file)return;
   const id=++request, photo=new Image(), url=URL.createObjectURL(file), error=$('#fileError');
   error.hidden=true;
@@ -321,7 +280,7 @@ fileInput.onchange=()=>{
     URL.revokeObjectURL(url);if(id!==request)return;
     if(!photo.naturalWidth||!photo.naturalHeight)return;
     image=photo;height=width*photo.naturalHeight/photo.naturalWidth;
-    endLaunchOverlay();brandLogo.setAttribute('hidden','');frame.hidden=false;zoomHeader.hidden=false;appShell.classList.add('has-image');
+    stopLogoAnimation();brandLogo.setAttribute('hidden','');frame.hidden=false;zoomHeader.hidden=false;appShell.classList.add('has-image');
     $('#minus').disabled=count===0;$('#plus').disabled=count===maxCount;
     arena=geometry(width,height);ball=null;heading=null;drag=null;heldPointer=null;heldKey=null;touches.clear();pinch=null;suppressTouchDrag=false;zoom=1;zoomAnchor=null;cv.style.cursor='crosshair';size();
   };
@@ -343,18 +302,25 @@ function scheduleSize(){
 }
 const landscapeNotice=window.matchMedia('(orientation: landscape) and (any-pointer: coarse)');
 landscapeNotice.addEventListener('change',()=>{
-  if(landscapeNotice.matches)releaseInput();
-  else replayLaunch();
+  if(landscapeNotice.matches){
+    releaseInput();
+    stopLogoAnimation();
+  }
   scheduleSize();
 });
 window.addEventListener('resize',scheduleSize);
 window.addEventListener('pageshow',event=>{
   scheduleSize();
-  if(event.persisted){
-    if(performance.now()-lastLaunch>=180) launchPending=true;
-    replayLaunch();
-  }
+  if(event.persisted)stopLogoAnimation();
 });
 window.visualViewport?.addEventListener('resize',scheduleSize);
 new ResizeObserver(size).observe(frame);
 size();
+
+// A reload in a browser can replay the logo. Home Screen launches,
+// ordinary navigation, and foreground restoration leave the logo still.
+const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const navigation = performance.getEntriesByType('navigation')[0];
+if(!standalone && navigation?.type === 'reload' && !document.hidden && !landscapeNotice.matches){
+  brandLogo.classList.add('logo-playing');
+}

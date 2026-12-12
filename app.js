@@ -11,6 +11,7 @@ let view={x:0,y:0,scale:1}, baseView=view, zoom=1, pinch=null, suppressTouchDrag
 let viewportWidth=0,viewportHeight=0,zoomAnchor=null;
 const touches=new Map();
 const maxCount=20;
+const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 const appShell=$('main');
 // The canvas uses Pointer Events for taps and pinch zoom. Suppress native tap
 // handling on the display surface, including beneath the logo and zoom badge.
@@ -254,20 +255,52 @@ function releaseInput(){
 }
 window.addEventListener('blur',releaseInput);
 const fileInput = $('#file');
+let backgrounded=false, pickingImage=false, logoQueued=false;
 function stopLogoAnimation(){
   brandLogo.classList.remove('logo-playing');
+}
+function showQueuedLogo(){
+  if(!logoQueued||document.hidden||landscapeNotice.matches||image)return;
+  logoQueued=false;
+  brandLogo.classList.add('logo-playing');
+}
+function playLogo(){
+  if(image)return;
+  logoQueued=true;
+  showQueuedLogo();
 }
 brandLogo.addEventListener('animationend',event=>{
   if(event.animationName==='launch-endmark-turn')stopLogoAnimation();
 });
+function leavePage(){
+  if(standalone&&!pickingImage)backgrounded=true;
+  releaseInput();
+  stopLogoAnimation();
+}
+function resumePage(){
+  if(!standalone||document.hidden||!backgrounded)return;
+  backgrounded=false;
+  if(!image)playLogo();
+}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){
-    releaseInput();
-    stopLogoAnimation();
+  if(document.hidden)leavePage();
+  else {
+    resumePage();
+    showQueuedLogo();
   }
 });
-$('#upload').onclick=()=>fileInput.click();
+window.addEventListener('pagehide',leavePage);
+function finishPickingImage(){pickingImage=false;}
+$('#upload').onclick=()=>{
+  pickingImage=true;
+  fileInput.click();
+};
+fileInput.addEventListener('cancel',finishPickingImage);
+window.addEventListener('focus',()=>{
+  if(pickingImage)setTimeout(()=>{if(!document.hidden)finishPickingImage();},500);
+});
 fileInput.onchange=()=>{
+  finishPickingImage();
   const input=$('#file'), file=input.files[0];input.value='';if(!file)return;
   const id=++request, photo=new Image(), url=URL.createObjectURL(file), error=$('#fileError');
   error.hidden=true;
@@ -275,7 +308,7 @@ fileInput.onchange=()=>{
     URL.revokeObjectURL(url);if(id!==request)return;
     if(!photo.naturalWidth||!photo.naturalHeight)return;
     image=photo;height=width*photo.naturalHeight/photo.naturalWidth;
-    stopLogoAnimation();brandLogo.setAttribute('hidden','');frame.hidden=false;zoomHeader.hidden=false;appShell.classList.add('has-image');
+    logoQueued=false;stopLogoAnimation();brandLogo.setAttribute('hidden','');frame.hidden=false;zoomHeader.hidden=false;appShell.classList.add('has-image');
     $('#minus').disabled=count===0;$('#plus').disabled=count===maxCount;
     arena=geometry(width,height);ball=null;heading=null;drag=null;heldPointer=null;heldKey=null;touches.clear();pinch=null;suppressTouchDrag=false;zoom=1;zoomAnchor=null;cv.style.cursor='crosshair';size();
   };
@@ -300,22 +333,19 @@ landscapeNotice.addEventListener('change',()=>{
   if(landscapeNotice.matches){
     releaseInput();
     stopLogoAnimation();
-  }
+  }else showQueuedLogo();
   scheduleSize();
 });
 window.addEventListener('resize',scheduleSize);
 window.addEventListener('pageshow',event=>{
   scheduleSize();
-  if(event.persisted)stopLogoAnimation();
+  if(event.persisted)resumePage();
 });
 window.visualViewport?.addEventListener('resize',scheduleSize);
 new ResizeObserver(size).observe(frame);
 size();
 
-// A reload in a browser can replay the logo. Home Screen launches,
-// ordinary navigation, and foreground restoration leave the logo still.
-const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+// Home Screen opens replay only the empty startup screen. Regular
+// browsers keep the existing reload-only animation.
 const navigation = performance.getEntriesByType('navigation')[0];
-if(!standalone && navigation?.type === 'reload' && !document.hidden && !landscapeNotice.matches){
-  brandLogo.classList.add('logo-playing');
-}
+if(standalone || navigation?.type === 'reload')playLogo();
